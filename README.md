@@ -1,5 +1,7 @@
 # Slide for StellarDrive
 
+![An astronaut sliding down a hill](media/thumbnail.png)
+
 Sprint, then crouch, to slide. Needs MelonLoader. It adds no blocks or items, so you can remove it at any time.
 
 > **Early version.** The movement is tested outside the game, but it has not been played yet.
