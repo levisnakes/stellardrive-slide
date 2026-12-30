@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>Slide</AssemblyName>
+    <RootNamespace>Slide</RootNamespace>
+    <LangVersion>latest</LangVersion>
+    <Version>0.1.0</Version>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <DebugType>none</DebugType>
+    <GamePath Condition="'$(GamePath)'==''">C:\Program Files (x86)\Steam\steamapps\common\StellarDrive Demo</GamePath>
+    <Managed>$(GamePath)\StellarDrive_Data\Managed</Managed>
+    <NoWarn>$(NoWarn);MSB3277;MSB3243</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src\**\*.cs" />
+    <Reference Include="$(Managed)\*.dll" Exclude="$(Managed)\System*.dll;$(Managed)\mscorlib.dll;$(Managed)\netstandard.dll;$(Managed)\Microsoft*.dll;$(Managed)\Mono.*.dll" Private="false" />
+    <Reference Include="$(GamePath)\MelonLoader\net35\MelonLoader.dll" Private="false" />
+    <Reference Include="$(GamePath)\MelonLoader\net35\0Harmony.dll" Private="false" />
+  </ItemGroup>
+</Project>
