@@ -1,7 +1,7 @@
 using MelonLoader;
 using UnityEngine;
 
-[assembly: MelonInfo(typeof(Slide.Plugin), "Slide", "0.1.0", "levisnakes")]
+[assembly: MelonInfo(typeof(Slide.Plugin), "Slide", "0.1.1", "levisnakes")]
 [assembly: MelonGame("CuriousOwlGames", "StellarDrive")]
 
 namespace Slide
@@ -20,10 +20,18 @@ namespace Slide
             _push = Add(file, "Push", d.Push, "Speed added when a slide starts, in m/s.");
             _pushTop = Add(file, "PushTopSpeed", d.PushTopSpeed, "The starting push never takes you past this, in m/s.");
             _top = Add(file, "TopSpeed", d.TopSpeed, "Fastest slide, in m/s.");
-            _friction = Add(file, "Friction", d.Friction, "Speed lost each second on flat ground, in m/s. Lower slides further.");
+            _friction = Add(file, "Friction", d.Friction, "Speed lost each second on flat ground, in m/s. Fades out downhill. Lower slides further.");
             _slope = Add(file, "SlopePull", d.SlopePull, "How strongly slopes speed you up or slow you down. 1 is real gravity.");
             _steer = Add(file, "SteerDegrees", d.SteerDegrees, "How far you can turn each second while sliding, in degrees.");
             _cooldown = Add(file, "PushCooldown", d.PushCooldown, "Seconds before the next slide gets a push.");
+            // The file keeps the numbers of the version that first wrote it, so old standard numbers are updated once.
+            MelonPreferences_Entry<int> version = file.CreateEntry("SettingsVersion", 1, "SettingsVersion", "Used by the mod. Leave it alone.");
+            if (version.Value < 2)
+            {
+                if (_top.Value == 16f) _top.Value = d.TopSpeed;
+                if (Mathf.Abs(_friction.Value - 5.2f) < 0.001f) _friction.Value = d.Friction;
+                version.Value = 2;
+            }
         }
 
         private static MelonPreferences_Entry<float> Add(MelonPreferences_Category file, string name, float value, string about)

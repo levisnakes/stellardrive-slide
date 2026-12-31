@@ -22,7 +22,7 @@ namespace Slide
         internal struct HostHello : IBroadcast { public ushort Protocol; public SlideSettings Settings; }
         internal struct PlayerHello : IBroadcast { public ushort Protocol; }
 
-        private const ushort Protocol = 1;
+        private const ushort Protocol = 2;
         /// <summary>Hellos come every 2 seconds. A player who has gone quiet for this long no longer has the mod.</summary>
         private const double Quiet = 15;
         private static readonly Stopwatch Clock = Stopwatch.StartNew();

@@ -22,7 +22,7 @@ namespace Slide
 
         public static readonly SlideSettings Default = new SlideSettings
         {
-            StartSpeed = 5f, Push = 2.5f, PushTopSpeed = 10f, TopSpeed = 16f, Friction = 5.2f, SlopePull = 2f, SteerDegrees = 40f, PushCooldown = 1f
+            StartSpeed = 5f, Push = 2.5f, PushTopSpeed = 10f, TopSpeed = 20f, Friction = 3f, SlopePull = 2f, SteerDegrees = 40f, PushCooldown = 1f
         };
     }
 
@@ -31,6 +31,8 @@ namespace Slide
     {
         /// <summary>The game's gravity on the starting planet, times its player multiplier. Friction is weaker where gravity is.</summary>
         private const float FullGravity = 12.26f;
+        /// <summary>How steep a downhill must be, as a sine, before nothing slows the slide. About 8 degrees.</summary>
+        private const float FreeSlope = 0.14f;
 
         /// <summary>
         /// Moves a slide on by one step. Returns false when this is not a slide, and the game's own crouch walk should be used.
@@ -49,12 +51,16 @@ namespace Slide
                 speed = Math.Min(speed + s.Push, s.PushTopSpeed);
                 pushed = true;
             }
-            v = direction * speed + Flat(gravity, normal) * (s.SlopePull * deltaTime);
+            Vector3 pull = Flat(gravity, normal);
+            // Friction fades as the hill gets steeper, so going downhill always gains speed instead of fighting it.
+            float down = Vector3.Dot(pull, direction) / Math.Max(gravity.magnitude, 1e-4f);
+            float drag = Math.Max(0f, Math.Min(1f, 1f - down / FreeSlope));
+            v = direction * speed + pull * (s.SlopePull * deltaTime);
             speed = v.magnitude;
             if (speed < 1e-4f) { velocity = Vector3.zero; return true; }
             direction = v / speed;
             float grip = Math.Max(0.4f, Math.Min(1f, gravity.magnitude / FullGravity));
-            speed = Math.Min(Math.Max(0f, speed - s.Friction * grip * deltaTime), s.TopSpeed);
+            speed = Math.Min(Math.Max(0f, speed - s.Friction * grip * drag * deltaTime), s.TopSpeed);
 
             Vector3 wish = Flat(steer, normal);
             // Pulling back does not turn you round.
